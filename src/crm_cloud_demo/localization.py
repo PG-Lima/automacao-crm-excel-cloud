@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from urllib.parse import urlsplit
-
 from fastapi import Request
 
 TRANSLATIONS = {
@@ -248,17 +246,10 @@ def safe_next_path(next_path: str | None, fallback: str = "/") -> str:
     if not next_path or any(ord(char) < 32 or ord(char) == 127 for char in next_path):
         return fallback
 
-    try:
-        parsed = urlsplit(next_path)
-    except ValueError:
-        return fallback
-
     if (
-        parsed.scheme
-        or parsed.netloc
-        or not parsed.path.startswith("/")
-        or parsed.path.startswith("//")
-        or "\\" in parsed.path
+        not next_path.startswith("/")
+        or next_path.startswith("//")
+        or "\\" in next_path
     ):
         return fallback
 
