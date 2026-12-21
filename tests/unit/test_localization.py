@@ -75,7 +75,11 @@ def test_safe_next_path_accepts_local_paths(next_path: str):
         "https://example.com",
         "//example.com",
         "//[",
+        "///evil.example",
         "/\\\\example.com",
+        "/\\evil.example",
+        "\\n/login",
+        " /login",
         "login",
     ],
 )
