@@ -227,7 +227,9 @@ Diretrizes:
 - Analisar atualizações relevantes.
 - Verificar vulnerabilidades antes de versões importantes.
 
-A auditoria automatizada de vulnerabilidades das dependências ainda está pendente.
+O arquivo `.github/dependabot.yml` configura verificações semanais de atualizações de versão para dependências Python (pip) e GitHub Actions. O Dependabot poderá abrir pull requests com atualizações; cada proposta deve ser revisada e validada pela CI antes de ser integrada.
+
+Essa configuração de atualizações de versão não equivale a uma auditoria automatizada de vulnerabilidades. A habilitação e a revisão de alertas de segurança e de atualizações de segurança do GitHub permanecem pendentes.
 
 ### Consulta externa de taxa cambial
 
