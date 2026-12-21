@@ -17,6 +17,7 @@ Verificam componentes isolados, incluindo:
 - Validação e carregamento das configurações.
 - Seleção de idioma, traduções e validação de caminhos de retorno.
 - Conversão BRL/USD, arredondamento, cache e tratamento de respostas inválidas da fonte cambial.
+- Consulta de negociações por data, incluindo filtros isolados, combinados e limites inclusivos.
 - Geração dos relatórios Excel em português e inglês.
 - Sanitização de nomes, validação de arquivos XLSX, persistência, hashes, versões e rollback do armazenamento.
 - Configuração de logs e tratamento dos recursos do navegador.
@@ -66,6 +67,8 @@ A pipeline:
 6. Exige pelo menos 100% de cobertura de linhas nesse pacote.
 7. Executa o Ruff para verificar a qualidade e a organização estática do código.
 
+A configuração atual da CI exige cobertura de linhas. A medição de branches descrita neste documento foi executada localmente com a opção --cov-branch; ela não é, no momento, um requisito separado do workflow.
+
 Execuções antigas da mesma branch podem ser canceladas para priorizar a validação do commit mais recente.
 
 ## 4. Como reproduzir os testes localmente
@@ -76,20 +79,20 @@ No PowerShell, com o ambiente virtual ativado:
 $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.playwright-browsers"
 python -m playwright install chromium
 
-python -m pytest tests -v --cov=crm_cloud_demo --cov-report=term-missing --cov-fail-under=100
+python -m pytest tests -v --cov=crm_cloud_demo --cov-branch --cov-report=term-missing --cov-fail-under=100
 python -m ruff check src tests
 ```
 
-O teste E2E necessita que o Chromium esteja instalado no diretório configurado por PLAYWRIGHT_BROWSERS_PATH.
+A opção --cov-branch inclui as ramificações condicionais no relatório de cobertura. O teste E2E necessita que o Chromium esteja instalado no diretório configurado por PLAYWRIGHT_BROWSERS_PATH.
 
 ## 5. Como interpretar a cobertura
 
-A cobertura de 100% refere-se às instruções executáveis do pacote Python crm_cloud_demo consideradas pelo Coverage.py durante a suíte.
+A cobertura de linhas mede as instruções executáveis do pacote Python crm_cloud_demo consideradas pelo Coverage.py. Com --cov-branch, o relatório também mede os caminhos de decisão das condições.
 
-Ela não significa que:
+Mesmo uma medição de 100% de linhas e branches não significa que:
 
 - Todo comportamento possível foi testado.
-- Todos os caminhos de combinação ou condições foram formalmente verificados.
+- Todas as combinações de entradas foram formalmente verificadas.
 - As dependências de terceiros ou os templates HTML possuem 100% de cobertura.
 - A aplicação recebeu auditoria de segurança ou teste de invasão.
 - O projeto está pronto para operar sistemas empresariais reais.
@@ -106,7 +109,7 @@ A cobertura é uma evidência útil, mas deve ser analisada junto com os cenári
 O resultado deve ser apresentado como validação automatizada de uma demonstração independente e educacional.
 
 
-## 7. Evidência da última execução
+## 7. Evidência da execução de CI
 
 **Execução verificada em 23 de novembro de 2026:** [GitHub Actions — execução 45234968343](https://github.com/PG-Lima/automacao-crm-excel-cloud/actions/runs/45234968343).
 
@@ -122,3 +125,23 @@ O resultado deve ser apresentado como validação automatizada de uma demonstra�
 O ambiente de CI utilizou Python 3.14. A execução confirmou o fluxo de autenticação, download, upload, persistência, hash, versionamento e registro em log, além dos cenários unitários e de integração.
 
 Esse resultado é uma fotografia da execução indicada. Novos commits continuam sendo revalidados automaticamente pela pipeline.
+
+## 8. Evidência de execução local
+
+**Execução local verificada em 21 de dezembro de 2026**, em Windows com Python 3.14.8. A suíte completa foi executada com cobertura de linhas e branches habilitada.
+
+| Verificação | Resultado |
+|---|---:|
+| Testes unitários, integração e E2E | 115 aprovados |
+| Instruções executáveis do pacote | 634 |
+| Instruções não cobertas | 0 |
+| Branches analisadas | 116 |
+| Branches parciais | 0 |
+| Cobertura de linhas | 100% |
+| Cobertura de branches | 100% |
+| Verificação Ruff | Aprovada |
+| Código de saída do pytest | 0 |
+
+Quatro testes unitários adicionais exercitam a consulta de negociações sem filtros de data, somente com data inicial, somente com data final e com ambas as datas. Os cenários verificam a inclusão dos registros nos limites informados.
+
+Esta é uma evidência de execução local, não uma execução do GitHub Actions. A CI mantém a exigência configurada de cobertura de linhas; a cobertura completa de branches foi confirmada pela execução local com --cov-branch.
