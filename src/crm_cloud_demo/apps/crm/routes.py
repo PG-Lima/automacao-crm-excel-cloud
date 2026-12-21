@@ -17,7 +17,6 @@ from crm_cloud_demo.localization import (
     get_translations,
     safe_next_path,
     template_context,
-    translate_error,
 )
 
 from .services import create_excel_report, get_deals
@@ -25,6 +24,12 @@ from .services import create_excel_report, get_deals
 router = APIRouter()
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+
+class _DateRangeValidationError(ValueError):
+    def __init__(self, translation_key: str) -> None:
+        self.translation_key = translation_key
+        super().__init__(translation_key)
 
 
 def _is_authenticated(request: Request) -> bool:
@@ -46,11 +51,11 @@ def _parse_date_range(
 
         end = date.fromisoformat(end_date) if end_date else today
 
-    except ValueError as exc:
-        raise ValueError("Informe datas válidas no formato AAAA-MM-DD.") from exc
+    except ValueError:
+        raise _DateRangeValidationError("invalid_dates") from None
 
     if start > end:
-        raise ValueError("A data inicial não pode ser posterior à data final.")
+        raise _DateRangeValidationError("start_after_end")
 
     return start, end
 
@@ -184,8 +189,9 @@ async def download_report(
 
     try:
         start, end = _parse_date_range(start_date, end_date)
-    except ValueError as exc:
-        return HTMLResponse(translate_error(str(exc), get_language(request)), status_code=400)
+    except _DateRangeValidationError as exc:
+        message = get_translations(get_language(request))[exc.translation_key]
+        return HTMLResponse(message, status_code=400)
 
     deals = get_deals(start, end)
     language = get_language(request)
