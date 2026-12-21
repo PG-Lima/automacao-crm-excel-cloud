@@ -227,7 +227,9 @@ Guidelines:
 - Review relevant updates.
 - Check for vulnerabilities before important upgrades.
 
-Automated dependency vulnerability auditing is still pending.
+The `.github/dependabot.yml` file configures weekly version-update checks for Python dependencies (pip) and GitHub Actions. Dependabot may open pull requests with updates; each proposal must be reviewed and validated by CI before it is merged.
+
+This version-update configuration is not equivalent to automated vulnerability auditing. Enabling and reviewing GitHub security alerts and security updates remains pending.
 
 ### External exchange-rate lookup
 
