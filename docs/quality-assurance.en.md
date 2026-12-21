@@ -64,10 +64,10 @@ The pipeline:
 3. Installs Chromium through Playwright.
 4. Runs unit, integration, and E2E tests.
 5. Produces a coverage report for the crm_cloud_demo package.
-6. Requires at least 100% line coverage for that package.
+6. Requires 100% line and branch coverage for that package using --cov-branch.
 7. Runs Ruff to check code quality and static formatting.
 
-The current CI configuration enforces line coverage. The branch coverage measurement described in this document was run locally with the --cov-branch option; it is not currently a separate workflow requirement.
+CI runs the suite with --cov-branch and requires 100% combined line and branch coverage for the crm_cloud_demo package.
 
 Older runs for the same branch may be cancelled so the latest commit receives priority.
 
@@ -144,4 +144,4 @@ This result is a snapshot of the referenced run. New commits continue to be vali
 
 Four additional unit tests exercise deal queries with no date filters, only a start date, only an end date, and both dates. The scenarios verify that records on the specified boundaries are included.
 
-This is evidence from a local execution, not a GitHub Actions run. CI retains its configured line-coverage requirement; full branch coverage was confirmed by the local execution using --cov-branch.
+This local evidence, verified before --cov-branch was added to CI, served as the baseline for expanding automated validation. The GitHub Actions run for this pull request will verify the same requirement in the Linux environment.

@@ -64,10 +64,10 @@ A pipeline:
 3. Instala Chromium pelo Playwright.
 4. Executa testes unitários, de integração e E2E.
 5. Gera o relatório de cobertura do pacote crm_cloud_demo.
-6. Exige pelo menos 100% de cobertura de linhas nesse pacote.
+6. Exige 100% de cobertura de linhas e branches nesse pacote, por meio de --cov-branch.
 7. Executa o Ruff para verificar a qualidade e a organização estática do código.
 
-A configuração atual da CI exige cobertura de linhas. A medição de branches descrita neste documento foi executada localmente com a opção --cov-branch; ela não é, no momento, um requisito separado do workflow.
+A CI executa a suíte com --cov-branch e exige 100% de cobertura combinada de linhas e branches do pacote crm_cloud_demo.
 
 Execuções antigas da mesma branch podem ser canceladas para priorizar a validação do commit mais recente.
 
@@ -144,4 +144,4 @@ Esse resultado é uma fotografia da execução indicada. Novos commits continuam
 
 Quatro testes unitários adicionais exercitam a consulta de negociações sem filtros de data, somente com data inicial, somente com data final e com ambas as datas. Os cenários verificam a inclusão dos registros nos limites informados.
 
-Esta é uma evidência de execução local, não uma execução do GitHub Actions. A CI mantém a exigência configurada de cobertura de linhas; a cobertura completa de branches foi confirmada pela execução local com --cov-branch.
+Esta evidência local, verificada antes da adoção de --cov-branch na CI, serviu como linha de base para ampliar a validação automática. A execução do GitHub Actions neste pull request verificará a mesma exigência no ambiente Linux.
