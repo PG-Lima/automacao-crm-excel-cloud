@@ -17,6 +17,7 @@ These verify isolated components, including:
 - Configuration loading and validation.
 - Language selection, translations, and safe return-path validation.
 - BRL/USD conversion, rounding, caching, and invalid exchange-rate provider responses.
+- Date-based deal queries, including independent filters, combined filters, and inclusive boundaries.
 - Excel report generation in Portuguese and English.
 - Filename sanitization, XLSX validation, persistence, hashes, versions, and storage rollback.
 - Logging configuration and browser resource cleanup.
@@ -66,6 +67,8 @@ The pipeline:
 6. Requires at least 100% line coverage for that package.
 7. Runs Ruff to check code quality and static formatting.
 
+The current CI configuration enforces line coverage. The branch coverage measurement described in this document was run locally with the --cov-branch option; it is not currently a separate workflow requirement.
+
 Older runs for the same branch may be cancelled so the latest commit receives priority.
 
 ## 4. Running the tests locally
@@ -76,20 +79,20 @@ In PowerShell, with the virtual environment activated:
 $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.playwright-browsers"
 python -m playwright install chromium
 
-python -m pytest tests -v --cov=crm_cloud_demo --cov-report=term-missing --cov-fail-under=100
+python -m pytest tests -v --cov=crm_cloud_demo --cov-branch --cov-report=term-missing --cov-fail-under=100
 python -m ruff check src tests
 ```
 
-The E2E test requires Chromium to be installed in the directory configured by PLAYWRIGHT_BROWSERS_PATH.
+The --cov-branch option includes conditional branches in the coverage report. The E2E test requires Chromium to be installed in the directory configured by PLAYWRIGHT_BROWSERS_PATH.
 
 ## 5. Interpreting coverage
 
-The 100% coverage requirement refers to executable statements in the crm_cloud_demo Python package as measured by Coverage.py during the test suite.
+Line coverage measures executable statements in the crm_cloud_demo Python package as measured by Coverage.py. With --cov-branch, the report also measures decision paths through conditional expressions.
 
-It does not mean that:
+Even 100% line and branch coverage does not mean that:
 
 - Every possible behavior has been tested.
-- Every combination of paths or conditions has been formally verified.
+- Every combination of inputs has been formally verified.
 - Third-party dependencies or HTML templates have 100% coverage.
 - The application has undergone a security audit or penetration test.
 - The project is ready to operate real enterprise systems.
@@ -106,7 +109,7 @@ Coverage is useful evidence, but it must be considered alongside test scenarios,
 The results should be presented as automated validation of an independent educational demonstration.
 
 
-## 7. Evidence from the latest run
+## 7. Evidence from the CI run
 
 **Run verified on November 23, 2026:** [GitHub Actions — run 45234968343](https://github.com/PG-Lima/automacao-crm-excel-cloud/actions/runs/45234968343).
 
@@ -122,3 +125,23 @@ The results should be presented as automated validation of an independent educat
 The CI environment used Python 3.14. The run verified authentication, download, upload, persistence, hashing, versioning, and logging, in addition to unit and integration scenarios.
 
 This result is a snapshot of the referenced run. New commits continue to be validated automatically by the pipeline.
+
+## 8. Local execution evidence
+
+**Local run verified on December 21, 2026**, on Windows with Python 3.14.8. The complete test suite was run with line and branch coverage enabled.
+
+| Check | Result |
+|---|---:|
+| Unit, integration, and E2E tests | 115 passed |
+| Executable statements in the package | 634 |
+| Uncovered statements | 0 |
+| Branches analyzed | 116 |
+| Partial branches | 0 |
+| Line coverage | 100% |
+| Branch coverage | 100% |
+| Ruff check | Passed |
+| Pytest exit code | 0 |
+
+Four additional unit tests exercise deal queries with no date filters, only a start date, only an end date, and both dates. The scenarios verify that records on the specified boundaries are included.
+
+This is evidence from a local execution, not a GitHub Actions run. CI retains its configured line-coverage requirement; full branch coverage was confirmed by the local execution using --cov-branch.
